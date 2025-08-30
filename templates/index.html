@@ -1,0 +1,388 @@
+<head>
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+
+  <title>StayFin — Hotel Recommendation Engine</title>
+  <meta name="description" content="Discover top hotels by ratings, reviews, and amenities. StayFin recommends the best stays tailored to your trip." />
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="color-scheme" content="light dark" />
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:title" content="StayFin — Hotel Recommendation Engine" />
+  <meta property="og:description" content="Discover top hotels by ratings, reviews, and amenities." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="http://localhost:5000/" />
+  <meta property="og:image" content="/static/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="StayFin — Hotel Recommendation Engine" />
+  <meta name="twitter:description" content="Discover top hotels by ratings, reviews, and amenities." />
+  <meta name="twitter:image" content="/static/og-image.png" />
+
+  <!-- Favicons (replace with your own as needed) -->
+  <link rel="icon" href="/static/favicon.ico" sizes="any" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+  <link rel="manifest" href="/static/site.webmanifest" />
+
+  <!-- Fonts: Inter (preconnect for performance) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+
+  <!-- App CSS (served by Flask from /static) -->
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-hotel"></i>
+                <span>StayFin</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="#" class="nav-link active" data-page="home">Home</a>
+                <a href="#" class="nav-link" data-page="hotels">Hotels</a>
+                <a href="#" class="nav-link" data-page="reviews">Reviews</a>
+                <a href="#" class="nav-link" data-page="search">Search</a>
+                <a href="#" class="nav-link" data-page="favorites">Favorites</a>
+                <a href="#" class="nav-link" data-page="bookings">Bookings</a>
+            </div>
+            <div class="nav-auth">
+                <button class="btn-secondary" id="login-btn">Login</button>
+                <button class="btn-primary" id="signup-btn">Sign Up</button>
+                <div class="user-menu" id="user-menu" style="display: none;">
+                    <span class="user-name" id="user-name"></span>
+                    <button class="btn-secondary" id="logout-btn">Logout</button>
+                </div>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Page -->
+        <div class="page active" id="home-page">
+            <section class="hero">
+                <div class="hero-content">
+                    <h1>Find Your Perfect Stay</h1>
+                    <p>Discover amazing hotels with AI-powered recommendations tailored just for you</p>
+                    
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="main-search" placeholder="Enter your travel destination or describe your ideal hotel...">
+                            <button class="search-btn" id="main-search-btn">Search</button>
+                        </div>
+                        <div class="search-suggestions" id="search-suggestions"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="featured-hotels">
+                <div class="container">
+                    <h2>Featured Hotels</h2>
+                    <div class="hotels-grid" id="featured-hotels-grid">
+                        <!-- Featured hotels will be loaded here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Hotels Page -->
+        <div class="page" id="hotels-page">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Hotels</h1>
+                    <div class="filters-toggle">
+                        <button class="btn-secondary" id="filters-toggle-btn">
+                            <i class="fas fa-filter"></i> Filters
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hotels-content">
+                    <aside class="filters-sidebar" id="filters-sidebar">
+                        <div class="filter-section">
+                            <h3>Location</h3>
+                            <select id="city-filter">
+                                <option value="">All Cities</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-section">
+                            <h3>Rating</h3>
+                            <div class="rating-filter">
+                                <input type="range" id="rating-filter" min="0" max="5" step="0.5" value="0">
+                                <div class="rating-display">
+                                    <span id="rating-value">0</span>+ stars
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="filter-section">
+                            <h3>Sentiment Score</h3>
+                            <div class="sentiment-filter">
+                                <input type="range" id="sentiment-filter" min="0" max="1" step="0.1" value="0">
+                                <div class="sentiment-display">
+                                    <span id="sentiment-value">0</span>+ sentiment
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="filter-section">
+                            <h3>Categories</h3>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" value="Hotels" checked> Hotels</label>
+                                <label><input type="checkbox" value="Restaurants"> Restaurants</label>
+                                <label><input type="checkbox" value="Entertainment"> Entertainment</label>
+                                <label><input type="checkbox" value="Travel"> Travel</label>
+                            </div>
+                        </div>
+
+                        <div class="filter-section">
+                            <h3>Travel Purpose</h3>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" value="Business"> Business</label>
+                                <label><input type="checkbox" value="Family"> Family</label>
+                                <label><input type="checkbox" value="Couple"> Couple</label>
+                                <label><input type="checkbox" value="Solo"> Solo</label>
+                            </div>
+                        </div>
+
+                        <button class="btn-primary" id="apply-filters">Apply Filters</button>
+                        <button class="btn-secondary" id="clear-filters">Clear All</button>
+                    </aside>
+
+                    <div class="hotels-main">
+                        <div class="results-header">
+                            <span id="results-count">0 hotels found</span>
+                            <select id="sort-by">
+                                <option value="rating">Sort by Rating</option>
+                                <option value="sentiment">Sort by Sentiment</option>
+                                <option value="name">Sort by Name</option>
+                            </select>
+                        </div>
+                        <div class="hotels-grid" id="hotels-grid">
+                            <!-- Hotels will be loaded here -->
+                        </div>
+                        <div class="loading" id="hotels-loading" style="display: none;">
+                            <i class="fas fa-spinner fa-spin"></i> Loading hotels...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews Page -->
+        <div class="page" id="reviews-page">
+            <div class="container">
+                <h1>Hotel Reviews</h1>
+                <div class="reviews-content">
+                    <div class="reviews-filters">
+                        <select id="review-hotel-filter">
+                            <option value="">Select a hotel</option>
+                        </select>
+                        <select id="review-sentiment-filter">
+                            <option value="">All Sentiments</option>
+                            <option value="positive">Positive</option>
+                            <option value="neutral">Neutral</option>
+                            <option value="negative">Negative</option>
+                        </select>
+                    </div>
+                    <div class="reviews-list" id="reviews-list">
+                        <!-- Reviews will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Page -->
+        <div class="page" id="search-page">
+            <div class="container">
+                <h1>AI-Powered Hotel Search</h1>
+                <div class="search-content">
+                    <div class="advanced-search">
+                        <div class="search-box large">
+                            <i class="fas fa-robot"></i>
+                            <textarea id="ai-search-input" placeholder="Describe your ideal hotel experience... e.g., 'I need a luxury hotel in New York with a spa and business center for a 3-day business trip'"></textarea>
+                            <button class="search-btn" id="ai-search-btn">Search with AI</button>
+                        </div>
+                    </div>
+                    
+                    <div class="search-results" id="search-results">
+                        <!-- Search results will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Favorites Page -->
+        <div class="page" id="favorites-page">
+            <div class="container">
+                <h1>My Favorites</h1>
+                <div class="favorites-content">
+                    <div class="favorites-grid" id="favorites-grid">
+                        <!-- Favorite hotels will be loaded here -->
+                    </div>
+                    <div class="empty-state" id="favorites-empty" style="display: none;">
+                        <i class="fas fa-heart"></i>
+                        <h3>No favorites yet</h3>
+                        <p>Start exploring hotels and add them to your favorites!</p>
+                        <button class="btn-primary" onclick="showPage('hotels')">Browse Hotels</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings Page -->
+        <div class="page" id="bookings-page">
+            <div class="container">
+                <h1>My Bookings</h1>
+                <div class="bookings-content">
+                    <div class="bookings-list" id="bookings-list">
+                        <!-- Bookings will be loaded here -->
+                    </div>
+                    <div class="empty-state" id="bookings-empty" style="display: none;">
+                        <i class="fas fa-calendar-alt"></i>
+                        <h3>No bookings yet</h3>
+                        <p>Book your first hotel to see your booking history here!</p>
+                        <button class="btn-primary" onclick="showPage('hotels')">Browse Hotels</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login</h2>
+                <button class="modal-close" onclick="closeModal('login-modal')">&times;</button>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Username or Email</label>
+                    <input type="text" id="login-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn-primary full-width">Login</button>
+            </form>
+            <p class="modal-footer">
+                Don't have an account? <a href="#" onclick="switchModal('login-modal', 'signup-modal')">Sign up</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal" id="signup-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sign Up</h2>
+                <button class="modal-close" onclick="closeModal('signup-modal')">&times;</button>
+            </div>
+            <form id="signup-form">
+                <div class="form-group">
+                    <label for="signup-username">Username</label>
+                    <input type="text" id="signup-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-email">Email</label>
+                    <input type="email" id="signup-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-first-name">First Name</label>
+                    <input type="text" id="signup-first-name">
+                </div>
+                <div class="form-group">
+                    <label for="signup-last-name">Last Name</label>
+                    <input type="text" id="signup-last-name">
+                </div>
+                <button type="submit" class="btn-primary full-width">Sign Up</button>
+            </form>
+            <p class="modal-footer">
+                Already have an account? <a href="#" onclick="switchModal('signup-modal', 'login-modal')">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Hotel Details Modal -->
+    <div class="modal" id="hotel-modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="hotel-modal-title">Hotel Details</h2>
+                <button class="modal-close" onclick="closeModal('hotel-modal')">&times;</button>
+            </div>
+            <div class="hotel-details" id="hotel-details">
+                <!-- Hotel details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal" id="booking-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Book Hotel</h2>
+                <button class="modal-close" onclick="closeModal('booking-modal')">&times;</button>
+            </div>
+            <form id="booking-form">
+                <div class="form-group">
+                    <label for="check-in-date">Check-in Date</label>
+                    <input type="date" id="check-in-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="check-out-date">Check-out Date</label>
+                    <input type="date" id="check-out-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="guests">Guests</label>
+                    <select id="guests" required>
+                        <option value="1">1 Guest</option>
+                        <option value="2">2 Guests</option>
+                        <option value="3">3 Guests</option>
+                        <option value="4">4 Guests</option>
+                        <option value="5">5+ Guests</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="rooms">Rooms</label>
+                    <select id="rooms" required>
+                        <option value="1">1 Room</option>
+                        <option value="2">2 Rooms</option>
+                        <option value="3">3 Rooms</option>
+                        <option value="4">4+ Rooms</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary full-width">Book Now</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
